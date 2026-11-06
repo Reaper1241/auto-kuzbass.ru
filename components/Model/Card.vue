@@ -61,6 +61,11 @@ onMounted(() => {
     loading.value = false
 })
 const show = ref(0);
+const showAllColors = ref(false);
+const visibleColors = computed(() => {
+    const colorList = newStore.model.colored_galleries || [];
+    return showAllColors.value ? colorList : colorList.slice(0, 10);
+});
 </script>
 
 <template>
@@ -236,9 +241,9 @@ const show = ref(0);
                     </div> -->
                 </div>
                 <div class="model__right">
-                                        <div class="model__main-color">
+                    <div class="model__main-color" v-if="newStore.model.colored_galleries?.length">
                         <div class="color__bar">
-                            <div class="color__bar-item" v-for="(item, index) in newStore.model.colored_galleries"
+                            <div class="color__bar-item" v-for="(item, index) in visibleColors"
                                 :key="item.color_id" :style="item.color.hex_plus?.lenght > 1
                                     ? `background: linear-gradient(90deg, ${item.color.hex} 50%, ${item.color.hex_plus} 50%);`
                                     : `background: ${item.color.hex};`
@@ -248,6 +253,15 @@ const show = ref(0);
                             :key="item.color_id" v-show="show === index">
                             Цвет: {{ item.color.color }}
                         </p>
+                        <button
+                            v-if="newStore.model.colored_galleries.length > 10"
+                            class="color__toggle"
+                            type="button"
+                            :aria-expanded="showAllColors"
+                            @click="showAllColors = !showAllColors"
+                        >
+                            {{ showAllColors ? 'Свернуть' : `Другие цвета (${newStore.model.colored_galleries.length - 10})` }}
+                        </button>
                     </div>
                     <ul class="model__card-list">
                         <li v-if="
@@ -599,28 +613,34 @@ const show = ref(0);
     }
     .color__bar {
         position: relative;
-        display: flex;
+        display: grid;
+        grid-template-columns: repeat(5, 30px);
         gap: 10px;
-        overflow-x: auto;
-        padding-bottom: 10px;
-        scrollbar-width: thin; /* Для Firefox */
-        scrollbar-color: var(--main-color) #f1f1f1; /* Для Firefox */
-        
-        /* Скрываем стандартный скроллбар для WebKit */
-        &::-webkit-scrollbar {
-            height: 4px;
+        padding-bottom: 0;
+
+        @media screen and (max-width: 767px) {
+            display: flex;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            padding-bottom: 8px;
+            scrollbar-width: thin;
+            scrollbar-color: var(--main-color) #f1f1f1;
+
+            &::-webkit-scrollbar {
+                height: 4px;
+            }
+
+            &::-webkit-scrollbar-track {
+                background: #f1f1f1;
+                border-radius: 2px;
+            }
+
+            &::-webkit-scrollbar-thumb {
+                background-color: var(--main-color);
+                border-radius: 2px;
+            }
         }
-        
-        &::-webkit-scrollbar-track {
-            background: #f1f1f1;
-            border-radius: 2px;
-        }
-        
-        &::-webkit-scrollbar-thumb {
-            background-color: var(--main-color);
-            border-radius: 2px;
-        }
-        
+
         .color__bar-item {
             flex: 0 0 30px;
             width: 30px;
@@ -629,10 +649,27 @@ const show = ref(0);
             border-radius: 33px;
             border: 1px solid #000;
             transition: transform 0.2s;
-            
+
             &:hover {
                 transform: scale(1.1);
             }
+        }
+    }
+    .color__toggle {
+        margin-top: 10px;
+        padding: 5px 10px;
+        border: 1px solid #d8d8d8;
+        border-radius: 16px;
+        background: #fff;
+        color: #444;
+        font: inherit;
+        font-size: 13px;
+        cursor: pointer;
+        transition: background-color 0.2s, border-color 0.2s;
+
+        &:hover {
+            background: #f7f7f7;
+            border-color: #aaa;
         }
     }
 }
@@ -835,32 +872,38 @@ const show = ref(0);
     }
     .color__bar {
         position: relative;
-        display: flex;
+        display: grid;
+        grid-template-columns: repeat(5, 30px);
         gap: 10px;
-        overflow-x: auto;
-        padding-bottom: 10px;
-        scrollbar-width: thin; /* Для Firefox */
-        scrollbar-color: var(--main-color) #f1f1f1; /* Для Firefox */
-        
-        /* Скрываем стандартный скроллбар для WebKit */
-        &::-webkit-scrollbar {
-            height: 4px;
-        }
-        
-        &::-webkit-scrollbar-track {
-            background: #f1f1f1;
-            border-radius: 2px;
-        }
-        
-        &::-webkit-scrollbar-thumb {
-            background-color: var(--main-color);
-            border-radius: 2px;
+        padding-bottom: 0;
+
+        @media screen and (max-width: 767px) {
+            display: flex;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            padding-bottom: 8px;
+            scrollbar-width: thin;
+            scrollbar-color: var(--main-color) #f1f1f1;
+
+            &::-webkit-scrollbar {
+                height: 4px;
+            }
+
+            &::-webkit-scrollbar-track {
+                background: #f1f1f1;
+                border-radius: 2px;
+            }
+
+            &::-webkit-scrollbar-thumb {
+                background-color: var(--main-color);
+                border-radius: 2px;
+            }
         }
         
         .color__bar-item {
-            flex: 0 0 30px;
             width: 30px;
             height: 30px;
+            flex: 0 0 30px;
             cursor: pointer;
             border-radius: 33px;
             border: 1px solid #000;
@@ -869,6 +912,23 @@ const show = ref(0);
             &:hover {
                 transform: scale(1.1);
             }
+        }
+    }
+    .color__toggle {
+        margin-top: 10px;
+        padding: 5px 10px;
+        border: 1px solid #d8d8d8;
+        border-radius: 16px;
+        background: #fff;
+        color: #444;
+        font: inherit;
+        font-size: 13px;
+        cursor: pointer;
+        transition: background-color 0.2s, border-color 0.2s;
+
+        &:hover {
+            background: #f7f7f7;
+            border-color: #aaa;
         }
     }
 }
