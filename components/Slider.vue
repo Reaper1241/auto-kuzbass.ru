@@ -9,23 +9,23 @@ const isWorkingHours = ref(true); // Добавляем проверку раб�
 
 const slides = ref([
     {
-        text: "Официальный партнер HAVAL",
-        title: "С гарантией от производителя",
-        image: "images/slider/image1.webp",
+        text: "Ваш новый автомобиль по цене 2026 года в Кемерово!",
+        title: "",
+        image: "images/slider/image1n.webp",
         // isSpecial: true // Этот слайд будет открывать модалку
-        url: "/cars/haval"
+        url: "/cars"
     },
     {
         text: "Автокредит со ставкой от 4,9%",
         title: "Скидка до 50% на платеж",
         url: "/credit",
-        image: "images/slider/image2.webp"
+        image: "images/slider/image2n.webp"
     },
     {
         text: "Trade-In с выгодой",
         title: "до 150 000 ₽",
         url: "/trade-in",
-        image: "images/slider/image3.webp"
+        image: "images/slider/image3n.webp"
     },
 ]);
 
