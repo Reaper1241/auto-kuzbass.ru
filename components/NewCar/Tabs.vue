@@ -139,6 +139,15 @@ const complectationSections = computed(() => {
             <li class="list-group-item" v-if="filteredSpecs.from_0_to_100">
               <span>Разгон от 0 до 100 км/ч, сек.</span><span>{{ filteredSpecs.from_0_to_100 }}</span>
             </li>
+            <li class="list-group-item" v-if="filteredSpecs.passengers_num">
+              <span>Количество пассажиров</span><span>{{ filteredSpecs.passengers_num }}</span>
+            </li>
+            <li class="list-group-item" v-if="filteredSpecs.cargo_volume">
+              <span>Объем грузового отделения, л.</span><span>{{ filteredSpecs.cargo_volume }}</span>
+            </li>
+            <li class="list-group-item" v-if="filteredSpecs.payload_capacity">
+              <span>Грузоподъемность, кг.</span><span>{{ filteredSpecs.payload_capacity }}</span>
+            </li>
             <li class="list-group-item" v-if="filteredSpecs.max_speed">
               <span>Максимальная скорость, км/ч.</span><span>{{ filteredSpecs.max_speed }}</span>
             </li>
