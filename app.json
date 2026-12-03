@@ -1,0 +1,1 @@
+{ "healthchecks": { "web": [ { "type": "startup", "name": "web", "path": "/", "attempts": 5, "timeout": 5 } ] } }

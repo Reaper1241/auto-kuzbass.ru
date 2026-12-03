@@ -31,6 +31,8 @@ RUN addgroup -S nodeapp && adduser -S nodeapp -G nodeapp
 
 # Copy built output
 COPY --from=builder /app/.output ./.output
+COPY app.json ./
+
 
 # Use non-root user
 USER nodeapp
