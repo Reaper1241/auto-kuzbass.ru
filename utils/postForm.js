@@ -1,6 +1,6 @@
 import axios from 'axios'
 import { useAppStore } from '/stores/AppStore.js'
-import { apiFormNew, apiFormUsed, blackList } from "@/constants/";
+import { apiFormNew, apiFormNew2, apiFormUsed, blackList } from "@/constants/";
 import { useNuxtApp } from '#imports'
 axios.defaults.withCredentials = true
 // const carEcommerce = computed(() => {
@@ -80,108 +80,116 @@ export default function postForm(data, appType, car, category) {
       const { $ym } = useNuxtApp()
       $ym('reachGoal', 'success-auto-kuzbass')
       
-      axios.post(apiUrl, {
+      const payload = {
         phone_number: clearPhone,
-        full_name: formData.name ? formData.name : null,
-        comment: comment.value ? comment.value : null,
-
-        // Корректная обработка car объекта (может содержать только brand)
+        full_name: formData.name || null,
+        comment: comment.value || null,
         car_id: car ? car.id : null,
         brand: car ? car.brand : null,
         model: car ? car.model : null,
-        price: car ? (car.min_price ?? car.price  - car.sale ?? null) : null,
-
+        price: car ? (car.min_price ?? car.price - car.sale ?? null) : null,
         send_form: 1,
         send_page: window.location.origin + window.location.pathname,
         source: `https://auto-kuzbass.ru/`,
-
-        referrer: window.location.origin + window.location.pathname + (appStore.reffer ? appStore.reffer : ''),
-        entry: appStore.entry ? appStore.entry : null,
+        referrer: window.location.origin + window.location.pathname + (appStore.reffer || ''),
+        entry: appStore.entry || null,
         ip: appStore.ip,
         dealer_id: 329,
-
         application_type_id: appType,
         is_duplicate: true,
-        is_limit_exceeded: isLimitExceeded,
-      }, {
+      }
+
+      const config = {
         headers: {
           'Content-Type': 'multipart/form-data',
           'Domain': `https://auto-kuzbass.ru`,
         },
-        withCredentials: true
+        withCredentials: true,
+      }
+
+      appStore.formLoading = true
+
+      Promise.allSettled([
+        axios.post(`${apiFormNew}`, payload, config),      // API №1
+        axios.post(`${apiFormNew2}`, payload, config),     // API №2
+      ]).then(results => {
+        const [r1, r2] = results
+
+        // берём orderId из первого успешного
+        let orderId = null
+        if (r1.status === 'fulfilled') orderId = r1.value.data
+        else if (r2.status === 'fulfilled') orderId = r2.value.data
+
+        if (orderId) {
+          appStore.orderId = orderId
+          if (car) yandexEcommercePurchase(orderId, car)
+        }
+
+        // логируем упавшие запросы
+        if (r1.status === 'rejected') console.warn('API 1 error:', r1.reason)
+        if (r2.status === 'rejected') console.warn('API 2 error:', r2.reason)
+
+        appStore.formLoading = false
+        navigateTo('/thank')
       })
-        .then(res => {
-          appStore.orderId = res.data
-          // Проверяем, есть ли достаточно данных для yandexEcommercePurchase
-          if (car && car.id && car.price) {
-            yandexEcommercePurchase(appStore.orderId, car);
-          }
-          appStore.formLoading = false;
-          navigateTo('/thank');
-        })
-        .catch(err => {
-          appStore.formLoading = false
-          console.log('неудача')
-          console.log(err)
-          navigateTo('/thank');
-        })
-        .finally(() => {
-          appStore.formLoading = false
-        })
     } else {
       localStorage.setItem(ipKey, '1');
       
       const { $ym } = useNuxtApp()
       $ym('reachGoal', 'success-auto-kuzbass')
       
-      axios.post(apiFormNew, {
+      const payload = {
         phone_number: clearPhone,
-        full_name: formData.name ? formData.name : null,
-        comment: comment.value ? comment.value : null,
-
-        // Корректная обработка car объекта (может содержать только brand)
+        full_name: formData.name || null,
+        comment: comment.value || null,
         car_id: car ? car.id : null,
         brand: car ? car.brand : null,
         model: car ? car.model : null,
-        price: car ? (car.min_price ?? car.price  - car.sale ?? null) : null,
-
+        price: car ? (car.min_price ?? car.price - car.sale ?? null) : null,
         send_form: 1,
         send_page: window.location.origin + window.location.pathname,
         source: `https://auto-kuzbass.ru/`,
-
-        referrer: window.location.origin + window.location.pathname + (appStore.reffer ? appStore.reffer : ''),
-        entry: appStore.entry ? appStore.entry : null,
+        referrer: window.location.origin + window.location.pathname + (appStore.reffer || ''),
+        entry: appStore.entry || null,
         ip: appStore.ip,
         dealer_id: 329,
-
         application_type_id: appType,
-        is_duplicate: false,
-        is_limit_exceeded: false,
-      }, {
+        is_duplicate: true,
+      }
+
+      const config = {
         headers: {
           'Content-Type': 'multipart/form-data',
           'Domain': `https://auto-kuzbass.ru`,
         },
-        withCredentials: true
+        withCredentials: true,
+      }
+
+      appStore.formLoading = true
+
+      Promise.allSettled([
+        axios.post(`${apiFormNew}`, payload, config),      // API №1
+        axios.post(`${apiFormNew2}`, payload, config),     // API №2
+      ]).then(results => {
+        const [r1, r2] = results
+
+        // берём orderId из первого успешного
+        let orderId = null
+        if (r1.status === 'fulfilled') orderId = r1.value.data
+        else if (r2.status === 'fulfilled') orderId = r2.value.data
+
+        if (orderId) {
+          appStore.orderId = orderId
+          if (car) yandexEcommercePurchase(orderId, car)
+        }
+
+        // логируем упавшие запросы
+        if (r1.status === 'rejected') console.warn('API 1 error:', r1.reason)
+        if (r2.status === 'rejected') console.warn('API 2 error:', r2.reason)
+
+        appStore.formLoading = false
+        navigateTo('/success-auto-kuzbass')
       })
-        .then(res => {
-          appStore.orderId = res.data
-          // Проверяем, есть ли достаточно данных для yandexEcommercePurchase
-          if (car && car.id && car.price) {
-            yandexEcommercePurchase(appStore.orderId, car);
-          }
-          appStore.formLoading = false;
-          navigateTo('/success-auto-kuzbass');
-        })
-        .catch(err => {
-          appStore.formLoading = false
-          console.log('неудача')
-          console.log(err)
-          navigateTo('/success-auto-kuzbass');
-        })
-        .finally(() => {
-          appStore.formLoading = false
-        })
     }
   }
 }
