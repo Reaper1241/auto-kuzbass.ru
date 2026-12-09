@@ -70,18 +70,16 @@ const getCurrentYear = () => {
         @media screen and (max-width: 768px) {
             padding: 10px 0;
             align-items: center;
-            // background: var(--main-color);
-            // padding: 0 0 20px 0;
-            // flex-direction: column-reverse;
+            flex-direction: column;
             gap: 15px;
+            border: 1px solid grey;
+            margin-bottom: 10px;
         }
         @media screen and (max-width: 500px) {
             padding: 0;
             align-items: center;
-            // background: var(--main-color);
-            // padding: 0 0 20px 0;
-            // flex-direction: column-reverse;
             gap: 15px;
+            flex-direction: column;
         }
 
         &::before {
@@ -113,9 +111,18 @@ const getCurrentYear = () => {
             bottom: 0;
             z-index: 1;
             order: 1;
+
             @media screen and (max-width: 767px) {
-                
+                position: relative;
+                order: 1;
+                width: 100%;
+                height: auto;
+                top: auto;
+                left: auto;
+                right: auto;
+                bottom: auto;
             }
+
             .brand__img-h2{
                 position: absolute;
                 z-index: 99999;
@@ -142,10 +149,13 @@ const getCurrentYear = () => {
                 height: 100%;
                 -o-object-fit: cover;
                 object-fit: cover;
+                object-position: 20% 20%;
                 filter: brightness(0.7);
 
                 @media screen and (max-width: 767px) {
                     min-height: 200px;
+                    height: 200px;
+                    object-position: 20% 20%;
                 }
             }
         }
@@ -168,13 +178,9 @@ const getCurrentYear = () => {
             order: 2;
             
             @media screen and (max-width: 767px) {
-                // background: transparent;
-                padding: 10px 25px;
+                order: 2;
+                padding: 10px 10px;
                 width: 100%;
-                // border-radius: 0;
-                // gap: 10px;
-                // color: white;
-                // width: 100%;
             }
 
             .brand__name {
@@ -182,7 +188,6 @@ const getCurrentYear = () => {
                 font-weight: 700;
                 font-size: 20px;
                 line-height: 30px;
-                // text-transform: uppercase;
 
                 @media screen and (max-width: 1199px) {
                     font-size: 18px;
